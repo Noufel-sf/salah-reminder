@@ -20,6 +20,7 @@ import { DEFAULT_SETTINGS, calculatePrayerTimes, DEFAULT_IQAMAH_MINUTES, getFast
 import { audioService } from './utils/audio';
 import { incrementDhikr } from './utils/worshipStats';
 import { sendDhikrNotification, DhikrReminder } from './utils/dhikrNotifications';
+import { sendNawawiNotification, NawawiHadithItem } from './utils/nawawiNotifications';
 
 const STORAGE_KEY = 'noor_prayer_settings';
 
@@ -117,6 +118,8 @@ export const App: React.FC = () => {
   const [isAdhanPlaying, setIsAdhanPlaying] = useState<boolean>(false);
   const [activeAdhanPrayer, setActiveAdhanPrayer] = useState<string>('');
   const [activeDhikrPop, setActiveDhikrPop] = useState<DhikrReminder | null>(null);
+  const [activeNawawiPop, setActiveNawawiPop] = useState<NawawiHadithItem | null>(null);
+  const [selectedNawawiId, setSelectedNawawiId] = useState<number | null>(null);
   const [activePreAdhanToast, setActivePreAdhanToast] = useState<{ prayerName: string; minutesBefore: number } | null>(null);
   const [activeIqamahToast, setActiveIqamahToast] = useState<{ prayerName: string } | null>(null);
   const [activeFastingToast, setActiveFastingToast] = useState<{ title: string; message: string; virtue?: string } | null>(null);
@@ -125,6 +128,7 @@ export const App: React.FC = () => {
   const [showInPageWidget, setShowInPageWidget] = useState<boolean>(false);
   const toastTimeoutRef = useRef<any>(null);
   const dhikrPopTimeoutRef = useRef<any>(null);
+  const nawawiPopTimeoutRef = useRef<any>(null);
   const preAdhanTimeoutRef = useRef<any>(null);
   const iqamahTimeoutRef = useRef<any>(null);
   const fastingToastTimeoutRef = useRef<any>(null);
@@ -234,6 +238,65 @@ export const App: React.FC = () => {
     return () => {
       window.removeEventListener('dhikr-notification-pop', handleDhikrPop);
       if (dhikrPopTimeoutRef.current) clearTimeout(dhikrPopTimeoutRef.current);
+    };
+  }, []);
+
+  // Periodic 40 Hadith Nawawiyyah Reminders Scheduler (Persistent & Resilient)
+  useEffect(() => {
+    if (settings.nawawiReminderEnabled === false) return;
+
+    const NAWAWI_NEXT_KEY = 'noor_next_nawawi_target_time';
+
+    const getIntervalMinutes = () => {
+      if (settings.nawawiReminderInterval && settings.nawawiReminderInterval > 0) {
+        return settings.nawawiReminderInterval;
+      }
+      return 180 + Math.random() * 60; // 3 to 4 hours default
+    };
+
+    const checkAndTrigger = () => {
+      const now = Date.now();
+      const rawTarget = localStorage.getItem(NAWAWI_NEXT_KEY);
+      const target = rawTarget ? parseInt(rawTarget, 10) : 0;
+
+      // Initialize if no target exists
+      if (!target || isNaN(target)) {
+        const nextTarget = now + getIntervalMinutes() * 60 * 1000;
+        localStorage.setItem(NAWAWI_NEXT_KEY, nextTarget.toString());
+        return;
+      }
+
+      // If scheduled time has arrived
+      if (now >= target) {
+        sendNawawiNotification();
+        const nextTarget = now + getIntervalMinutes() * 60 * 1000;
+        localStorage.setItem(NAWAWI_NEXT_KEY, nextTarget.toString());
+      }
+    };
+
+    // Run check on mount
+    checkAndTrigger();
+
+    const intervalId = setInterval(checkAndTrigger, 10000);
+    return () => clearInterval(intervalId);
+  }, [settings.nawawiReminderEnabled, settings.nawawiReminderInterval]);
+
+  // In-app visual 40 Nawawiyya notification listener
+  useEffect(() => {
+    const handleNawawiPop = (e: any) => {
+      if (e.detail) {
+        setActiveNawawiPop(e.detail);
+        if (nawawiPopTimeoutRef.current) clearTimeout(nawawiPopTimeoutRef.current);
+        nawawiPopTimeoutRef.current = setTimeout(() => {
+          setActiveNawawiPop(null);
+        }, 14000);
+      }
+    };
+
+    window.addEventListener('nawawi-notification-pop', handleNawawiPop);
+    return () => {
+      window.removeEventListener('nawawi-notification-pop', handleNawawiPop);
+      if (nawawiPopTimeoutRef.current) clearTimeout(nawawiPopTimeoutRef.current);
     };
   }, []);
 
@@ -773,7 +836,7 @@ export const App: React.FC = () => {
           )}
 
           {currentTab === 'nawawi' && (
-            <NawawiView />
+            <NawawiView initialHadithId={selectedNawawiId} />
           )}
 
           {currentTab === 'qibla' && (
@@ -874,6 +937,65 @@ export const App: React.FC = () => {
                 className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer transition-colors border border-emerald-500/40 shadow-xs"
               >
                 تسبيح (+1)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating 40 Nawawiyya Hadith Notification Popup Card */}
+      {activeNawawiPop && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-lg w-full px-4 font-readex animate-fade-in">
+          <div className="bg-[#0b1f16]/95 border-2 border-emerald-400 text-white p-5 shadow-2xl backdrop-blur-md rounded-none relative">
+            <div className="flex items-start justify-between gap-3 pb-2 border-b border-emerald-500/30">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 bg-emerald-400 rounded-none animate-ping" />
+                <span className="text-xs font-bold text-emerald-300">
+                  📜 الأربعون النووية • {activeNawawiPop.numberName}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveNawawiPop(null)}
+                className="text-slate-400 hover:text-white text-xs p-1 cursor-pointer"
+                title="إغلاق التنبيه"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="my-2.5">
+              <h4 className="font-bold text-sm text-amber-200 mb-1 text-right">
+                {activeNawawiPop.title}
+              </h4>
+              <p className="font-amiri text-base font-bold text-slate-100 leading-relaxed text-right line-clamp-3 select-text">
+                « {activeNawawiPop.text} »
+              </p>
+            </div>
+
+            <div className="mt-3.5 flex items-center justify-between text-xs pt-2 border-t border-emerald-500/20">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(`«${activeNawawiPop.numberName}: ${activeNawawiPop.title}»\n\n${activeNawawiPop.text}`);
+                  setActiveNawawiPop(null);
+                }}
+                className="text-[11px] text-slate-300 hover:text-white cursor-pointer"
+              >
+                نسخ الحديث 📋
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedNawawiId(activeNawawiPop.id);
+                  setCurrentTab('nawawi');
+                  setActiveNawawiPop(null);
+                }}
+                className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer transition-colors border border-emerald-500/40 shadow-xs flex items-center gap-1.5"
+              >
+                <span>قراءة الحديث والشرح كاملاً</span>
+                <span>📖</span>
               </button>
             </div>
           </div>

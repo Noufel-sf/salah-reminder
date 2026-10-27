@@ -36,6 +36,7 @@
   "build": {
     "appId": "com.noor.app",
     "productName": "نور",
+    "publish": null,
     "directories": {
       "output": "release"
     },

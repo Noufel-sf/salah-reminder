@@ -18,12 +18,14 @@ import {
   Bell,
   Clock,
   Hourglass,
-  AppWindow
+  AppWindow,
+  BookMarked
 } from 'lucide-react';
 import { AppSettings, CalculationMethodKey, SoundOption, PrayerName } from '../../types/prayer';
 import { audioService } from '../../utils/audio';
 import { DEFAULT_IQAMAH_MINUTES } from '../../utils/prayerTimes';
 import { sendDhikrNotification } from '../../utils/dhikrNotifications';
+import { sendNawawiNotification } from '../../utils/nawawiNotifications';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -718,6 +720,73 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onSave }) 
                         onClick={() => setFormData({ ...formData, randomDhikrInterval: opt.value })}
                         className={`p-2.5 rounded-none border text-xs font-semibold transition-all cursor-pointer font-readex text-center ${
                           (formData.randomDhikrInterval ?? 0) === opt.value
+                            ? 'bg-emerald-800 border-emerald-800 text-white font-bold shadow-xs'
+                            : 'bg-white dark:bg-[#162520] border-slate-200 dark:border-[#233b31] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#20362c]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 40 Hadith Nawawiyyah Periodic Notifications */}
+          <div className="pt-4 border-t border-slate-100 dark:border-[#1a2c25]">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2 font-readex">
+                <BookMarked size={16} className="text-emerald-700 dark:text-emerald-400" />
+                <span>التذكير بأحاديث الأربعين النووية (40 Nawawiyyah)</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => sendNawawiNotification()}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer font-readex border border-emerald-200 dark:border-emerald-800/60"
+                title="إرسال إشعار حديث نبوي فوري لتجربة البطاقة"
+              >
+                <Sparkles size={12} />
+                <span>تجربة إشعار حديث الآن</span>
+              </button>
+            </div>
+
+            <div className="p-4 bg-slate-50 dark:bg-[#12201b] border border-slate-200 dark:border-[#233b31] space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 font-readex">تفعيل إشعارات الأربعين النووية</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-readex">
+                    إشعار هادئ دوري يعرض حديثاً نبوياً من الأربعين النووية مع إمكانية قراءة شرحه كاملاً بنقرة واحدة
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={formData.nawawiReminderEnabled !== false}
+                  onChange={(e) => setFormData({ ...formData, nawawiReminderEnabled: e.target.checked })}
+                  className="w-5 h-5 accent-emerald-700 rounded-none cursor-pointer"
+                />
+              </div>
+
+              {formData.nawawiReminderEnabled !== false && (
+                <div className="pt-3 border-t border-slate-200 dark:border-[#1a2c25]">
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-2 font-readex">
+                    الفترة الزمنية بين إشعارات الأحاديث
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                    {[
+                      { value: 0, label: 'عشوائي ذكي (2-4 س)' },
+                      { value: 60, label: 'كل ساعة' },
+                      { value: 120, label: 'كل ساعتين' },
+                      { value: 240, label: 'كل 4 ساعات (موصى)' },
+                      { value: 360, label: 'كل 6 ساعات' },
+                      { value: 1440, label: 'مرة يومياً (حديث اليوم)' }
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, nawawiReminderInterval: opt.value })}
+                        className={`p-2.5 rounded-none border text-xs font-semibold transition-all cursor-pointer font-readex text-center ${
+                          (formData.nawawiReminderInterval ?? 240) === opt.value
                             ? 'bg-emerald-800 border-emerald-800 text-white font-bold shadow-xs'
                             : 'bg-white dark:bg-[#162520] border-slate-200 dark:border-[#233b31] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#20362c]'
                         }`}

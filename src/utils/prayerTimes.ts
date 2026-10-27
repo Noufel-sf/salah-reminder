@@ -41,6 +41,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   },
   randomDhikrEnabled: true,
   randomDhikrInterval: 0,
+  nawawiReminderEnabled: true,
+  nawawiReminderInterval: 240,
   fastingMondayThursdayReminder: true,
   fastingWhiteDaysReminder: true,
   isFastingToday: false,

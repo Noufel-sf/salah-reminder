@@ -30,8 +30,15 @@ const HADITHS = nawawiData as NawawiHadith[];
 const NAWAWI_BOOKMARKS_KEY = 'noor_nawawi_bookmarks';
 const NAWAWI_LAST_READ_KEY = 'noor_nawawi_last_read';
 
-export const NawawiView: React.FC = () => {
+interface NawawiViewProps {
+  initialHadithId?: number | null;
+}
+
+export const NawawiView: React.FC<NawawiViewProps> = ({ initialHadithId }) => {
   const [selectedId, setSelectedId] = useState<number>(() => {
+    if (initialHadithId && initialHadithId >= 1 && initialHadithId <= HADITHS.length) {
+      return initialHadithId;
+    }
     try {
       const saved = localStorage.getItem(NAWAWI_LAST_READ_KEY);
       if (saved) {
@@ -41,6 +48,12 @@ export const NawawiView: React.FC = () => {
     } catch {}
     return 1;
   });
+
+  useEffect(() => {
+    if (initialHadithId && initialHadithId >= 1 && initialHadithId <= HADITHS.length) {
+      setSelectedId(initialHadithId);
+    }
+  }, [initialHadithId]);
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [showExplanation, setShowExplanation] = useState<boolean>(true);

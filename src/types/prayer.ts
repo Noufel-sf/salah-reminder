@@ -55,6 +55,8 @@ export interface AppSettings {
   prayerAdjustments?: Partial<Record<PrayerName, number>>;
   randomDhikrEnabled?: boolean;
   randomDhikrInterval?: number; // 0 for random (20-45m), or 15, 30, 45, 60 mins
+  nawawiReminderEnabled?: boolean;
+  nawawiReminderInterval?: number; // 0 for smart random (120-240m), or 60, 120, 240, 360, 1440 mins
   miniWidgetEnabled?: boolean;
   fastingMondayThursdayReminder?: boolean;
   fastingWhiteDaysReminder?: boolean;
