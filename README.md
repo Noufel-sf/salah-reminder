@@ -17,7 +17,18 @@
 
 <br/>
 
-[**العربية**](#-باللغة-العربية) • [**English**](#-in-english) • [**التثبيت والتشغيل / Getting Started**](#-التثبيت-والتشغيل--getting-started) • [**الميزات / Features**](#-أبرز-الميزات--features)
+[**العربية**](#-باللغة-العربية) • [**English**](#-in-english) • [**التحميل السريع / Quick Download**](#-التحميل-السريع--quick-download) • [**التثبيت والتشغيل / Getting Started**](#-التثبيت-والتشغيل--getting-started) • [**الميزات / Features**](#-أبرز-الميزات--features)
+
+<br/>
+
+<a id="-التحميل-السريع--quick-download"></a>
+### ⬇️ التحميل السريع لويندوز | Quick Download (Windows)
+
+[![Download Windows Installer](https://img.shields.io/badge/Download_Installer-v1.0.0_(.exe)-059669?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Noufel-sf/salah-reminder/releases/latest)
+
+> حمّل ملف التثبيت (`Setup .exe`) مباشرة من صفحة **[GitHub Releases](https://github.com/Noufel-sf/salah-reminder/releases/latest)** وشغّله لتثبيت التطبيق على جهازك في ثوانٍ.
+>
+> Download the Windows installer (`.exe`) directly from **[GitHub Releases](https://github.com/Noufel-sf/salah-reminder/releases/latest)** and run it to install Noor in seconds.
 
 ---
 
@@ -136,7 +147,14 @@
 <a id="-التثبيت-والتشغيل--getting-started"></a>
 ## 🚀 التثبيت والتشغيل | Getting Started
 
-### المتطلبات الأساسية | Prerequisites
+### ⚡ التثبيت السريع للمستخدمين | Quick Install (Recommended)
+1. انتقل إلى صفحة **[أحدث إصدار (Latest Release)](https://github.com/Noufel-sf/salah-reminder/releases/latest)**.
+2. حمّل ملف التثبيت الخاص بويندوز (`.exe`).
+3. شغّل الملف واتبع خطوات التثبيت البسيطة.
+
+---
+
+### المتطلبات الأساسية للمطورين | Developer Prerequisites
 - **Node.js**: v18.0.0 أو أحدث (v20+ موصى به).
 - **npm** أو **pnpm** أو **yarn**.
 
@@ -174,7 +192,7 @@ npm run build
 npm run package
 ```
 > سيقوم `electron-builder` بتوليد ملف التثبيت التنفيذي المكتمل:
-> **`release/نور Setup 1.0.0.exe`** (مع اختصارات سطح المكتب وقائمة إبدأ).
+> **`release/Noor-Setup-1.0.0.exe`** (مع اختصارات سطح المكتب وقائمة إبدأ).
 
 ---
 

@@ -51,6 +51,7 @@
       ]
     },
     "nsis": {
+      "artifactName": "Noor-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
