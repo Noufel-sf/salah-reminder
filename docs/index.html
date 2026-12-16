@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نُور | Noor — رفيق المسلم اليومي لسطح المكتب</title>
+  <meta name="description" content="تطبيق نُور لسطح المكتب (Windows) — مواقيت الصلاة بدقة فلكية بدون إنترنت، أذان حقيقي مدمج، المصحف الشريف، المسبحة الإلكترونية، وويدجت عائم." />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8faf8;
+      --surface: #ffffff;
+      --surface-subtle: #f1f6f3;
+      --border: #dce6df;
+      --border-strong: #c3d4c8;
+      --ink: #18352c;
+      --ink-secondary: #486358;
+      --ink-muted: #6c8479;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-deep: #004217;
+      --emerald-soft: #ecfdf5;
+      --emerald-soft-border: #a7f3d0;
+      --amber-soft: #fffbeb;
+      --amber-ink: #b45309;
+      --amber-border: #fde68a;
+      --shadow-frame: 0 20px 50px -20px rgba(24, 53, 44, 0.14);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1411;
+      --surface: #121f1a;
+      --surface-subtle: #172620;
+      --border: #1e332a;
+      --border-strong: #274236;
+      --ink: #ecf3ef;
+      --ink-secondary: #9cb3a8;
+      --ink-muted: #7d968b;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --emerald-deep: #004217;
+      --emerald-soft: rgba(6, 78, 59, 0.35);
+      --emerald-soft-border: rgba(16, 185, 129, 0.3);
+      --amber-soft: rgba(120, 53, 15, 0.35);
+      --amber-ink: #fcd34d;
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --shadow-frame: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Readex Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-amiri {
+      font-family: 'Amiri', serif;
+      line-height: 1.8;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: var(--emerald-deep);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--emerald);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      padding: 0 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--emerald);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--emerald);
+      color: #ffffff;
+      border: 1px solid var(--emerald);
+      padding: 13px 24px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--emerald-hover);
+      border-color: var(--emerald-hover);
+    }
+
+    .btn-primary-sm {
+      padding: 0 16px;
+      height: 38px;
+      font-size: 0.8125rem;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      padding: 13px 22px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--emerald);
+      background: var(--surface-subtle);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 56px 0 72px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-soft-border);
+      color: var(--emerald);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hero-ayah {
+      font-size: 1.35rem;
+      color: var(--emerald);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      margin-bottom: 18px;
+    }
+
+    .hero-desc {
+      font-size: 1.025rem;
+      color: var(--ink-secondary);
+      max-width: 54ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .hero-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Interactive App Preview Frame */
+    .preview-shell {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-frame);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .preview-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .preview-tab {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .preview-tab.active {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .preview-win-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+    }
+
+    .preview-image-wrap {
+      position: relative;
+      background: #0c1611;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+    }
+
+    .preview-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Section Commons */
+    .section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--ink-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Architectural Features Grid (1px collapsed borders) */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      border-inline-start: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .feature-card {
+      padding: 28px;
+      border-bottom: 1px solid var(--border);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background-color 0.15s ease;
+    }
+
+    .feature-card:hover {
+      background: var(--surface-subtle);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-soft-border);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .feature-card p {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* Install Steps */
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--emerald-deep);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .step-card h3 {
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .step-card p {
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    .smartscreen-note {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-ink);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    /* Shortcuts & Specs */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .shortcut-row:last-child {
+      border-bottom: none;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-family: 'Readex Pro', monospace;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      direction: ltr;
+    }
+
+    /* Final CTA */
+    .cta-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 44px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .cta-box h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .cta-box p {
+      color: var(--ink-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      padding: 32px 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--emerald);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .features-grid,
+      .install-grid,
+      .specs-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <div class="brand-logo">
+          <img src="./assets/logo.png" alt="شعار تطبيق نور" />
+        </div>
+        <div>
+          <span data-i18n="brandName">نُور</span>
+          <span class="brand-sub" data-i18n="brandSub">منبّه الصلاة والأذكار لسطح المكتب</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#features" data-i18n="navFeatures">المميزات</a>
+        <a href="#install" data-i18n="navInstall">التثبيت</a>
+        <a href="#shortcuts" data-i18n="navShortcuts">الاختصارات</a>
+        <a href="https://github.com/Noufel-sf/salah-reminder" target="_blank" rel="noopener" data-i18n="navGithub">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="langToggle" class="icon-btn" type="button" aria-label="تغيير اللغة">
+          <span id="langLabel">EN</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="تبديل المظهر">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a href="https://github.com/Noufel-sf/salah-reminder/releases/latest/download/Noor-Setup-1.0.0.exe" class="btn-primary btn-primary-sm" data-i18n="navDownload">تحميل للويندوز</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+          <span data-i18n="heroBadge">الإصدار 1.0.0 • لويندوز 10 و 11</span>
+        </div>
+
+        <p class="font-amiri hero-ayah" data-i18n="heroAyah">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾</p>
+
+        <h1 class="hero-title" data-i18n="heroTitle">رفيق المسلم اليومي للصلوات والعبادة على سطح المكتب</h1>
+
+        <p class="hero-desc" data-i18n="heroDesc">
+          تطبيق مكتبي مجاني ومفتوح المصدر يعمل 100% بدون إنترنت. مواقيت صلاة دقيقة بالحساب الفلكي، أذان حقيقي مدمج، المصحف والورد، المسبحة الإلكترونية، وشريط عائم فوق النوافذ.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="https://github.com/Noufel-sf/salah-reminder/releases/latest/download/Noor-Setup-1.0.0.exe" class="btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="heroDownloadBtn">تحميل المثبّت المباشر (Noor Setup .exe)</span>
+          </a>
+          <a href="https://github.com/Noufel-sf/salah-reminder/releases/latest" target="_blank" rel="noopener" class="btn-secondary">
+            <span data-i18n="heroReleasesBtn">صفحة الإصدارات (GitHub Releases)</span>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span class="hero-meta-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span data-i18n="metaOffline">يعمل بدون إنترنت 100%</span>
+          </span>
+          <span class="hero-meta-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span data-i18n="metaSize">الحجم ~95 ميجابايت</span>
+          </span>
+          <span class="hero-meta-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span data-i18n="metaLicense">مفتوح المصدر (MIT)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Interactive App Preview -->
+      <div class="preview-shell">
+        <div class="preview-bar">
+          <div class="preview-tabs" role="tablist">
+            <button class="preview-tab active" data-slide="./assets/slide1_prayer_dashboard.jpg" data-i18n="tabPrayers" type="button">مواقيت الصلاة</button>
+            <button class="preview-tab" data-slide="./assets/slide2_quran_and_wird.jpg" data-i18n="tabQuran" type="button">المصحف والورد</button>
+            <button class="preview-tab" data-slide="./assets/slide3_azkar_and_tasbih.jpg" data-i18n="tabTasbih" type="button">الأذكار والمسبحة</button>
+          </div>
+          <div class="preview-win-dots">
+            <span>Windows 10 / 11</span>
+          </div>
+        </div>
+        <div class="preview-image-wrap">
+          <img id="previewImage" src="./assets/slide1_prayer_dashboard.jpg" alt="لقطة شاشة لتطبيق نور" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="featuresTag">مميزات التطبيق</span>
+        <h2 class="section-title" data-i18n="featuresTitle">كل ما يحتاجه المسلم في بيئة عمل هادئة ومستقيمة الزوايا</h2>
+        <p class="section-desc" data-i18n="featuresDesc">
+          صُمم تطبيق نُور ليعمل بصمت في خلفية حاسوبك دون تشتيت، مع واجهة روحانية واضحة تدعم الوضع النهاري والليلي.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3 data-i18n="f1Title">مواقيت صلاة دقيقة بدون إنترنت</h3>
+          <p data-i18n="f1Desc">حساب فلكي محلي عبر محرك Adhan.js مع اعتماد رسمي جزائري (فجر 18°، عشاء 17°، احتياط المغرب +3 دقائق) و11 طريقة حساب دولية مع إمكانية الضبط اليدوي.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </div>
+          <h3 data-i18n="f2Title">أصوات أذان حقيقية مدمجة</h3>
+          <p data-i18n="f2Desc">باقة أصوات نقية مدمجة داخل التطبيق (الأذان الجزائري، الحرم المكي، الحرم النبوي، وأذان الفجر الخاص) مع تحكم كامل بمستوى الصوت أو الوضع الصامت.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+          </div>
+          <h3 data-i18n="f3Title">ويدجت عائم فوق النوافذ</h3>
+          <p data-i18n="f3Desc">شريط مصغر دائم الظهور (Always-on-Top) يعرض الصلاة القادمة، العد التنازلي الحي، وزر تسبيح سريع (+1) دون مغادرة عملك.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          </div>
+          <h3 data-i18n="f4Title">المسبحة الإلكترونية ومحطات التحفيز</h3>
+          <p data-i18n="f4Desc">عداد تسبيح تفاعلي بالضغط أو مفتاح Space، مع بطاقات تحفيز قرآنية ونبوية عند إتمام الأهداف (33، 99، 100، 300، 1000) وحفظ دائم للإحصائيات.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <h3 data-i18n="f5Title">المصحف والأربعون النووية والجمعة</h3>
+          <p data-i18n="f5Desc">قارئ سورة الكهف بخط المصحف العثماني، متابعة الورد اليومي، متن الأربعين النووية، وتنبيهات صباح الجمعة وساعة الاستجابة قبل المغرب.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <h3 data-i18n="f6Title">صيام النوافل والتكامل مع ويندوز</h3>
+          <p data-i18n="f6Desc">تنبيهات الإثنين والخميس والأيام البيض (13-15 هجري)، تذكير دوري بالأذكار، تصغير لصينية النظام (System Tray) وتشغيل تلقائي هادئ مع الإقلاع.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Install -->
+  <section id="install" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="installTag">التثبيت السريع</span>
+        <h2 class="section-title" data-i18n="installTitle">ثبّت نُور على جهازك في ثلاث خطوات</h2>
+      </div>
+
+      <div class="install-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3 data-i18n="s1Title">حمّل ملف التثبيت</h3>
+          <p data-i18n="s1Desc">اضغط على زر التحميل المباشر لتنزيل ملف Noor-Setup-1.0.0.exe الرسمي من GitHub Releases.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3 data-i18n="s2Title">شغّل المثبّت</h3>
+          <p data-i18n="s2Desc">افتح الملف واختر مجلد التثبيت، وسيتم إنشاء اختصار على سطح المكتب وقائمة ابدأ تلقائياً.</p>
+        </div>
+
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3 data-i18n="s3Title">اضبط مدينتك والمؤذن</h3>
+          <p data-i18n="s3Desc">عند التشغيل الأول، سترافقك جولة ترحيب من 3 خطوات لاختيار ولايتك، صوت الأذان، والتشغيل التلقائي.</p>
+        </div>
+      </div>
+
+      <div class="smartscreen-note">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div data-i18n="smartScreenNote">
+          <strong>ملاحظة لمستخدمي ويندوز:</strong> إذا ظهرت رسالة Windows SmartScreen لأن التطبيق مفتوح المصدر ومجاني بدون شهادة توقيع مدفوعة، اضغط على <strong>معلومات إضافية (More info)</strong> ثم <strong>تشغيل على أي حال (Run anyway)</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shortcuts & Specs -->
+  <section id="shortcuts" class="section">
+    <div class="container specs-grid">
+      <div class="panel">
+        <h3 class="panel-title" data-i18n="shortcutsTitle">اختصارات لوحة المفاتيح</h3>
+        <div class="shortcut-row">
+          <span data-i18n="sc1Desc">إظهار أو إخفاء التطبيق فوراً من أي نافذة في ويندوز</span>
+          <kbd>Ctrl + Shift + P</kbd>
+        </div>
+        <div class="shortcut-row">
+          <span data-i18n="sc2Desc">تسبيح سريع (+1) في أي شاشة مع صوت المسبحة</span>
+          <kbd>Space</kbd>
+        </div>
+        <div class="shortcut-row">
+          <span data-i18n="sc3Desc">إغلاق النوافذ المنبثقة وقارئ سورة الكهف</span>
+          <kbd>Escape</kbd>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title" data-i18n="specsTitle">معلومات النظام</h3>
+        <div class="shortcut-row">
+          <span data-i18n="sp1Label">نظام التشغيل</span>
+          <strong data-i18n="sp1Val">Windows 10 / 11 (64-bit)</strong>
+        </div>
+        <div class="shortcut-row">
+          <span data-i18n="sp2Label">الاتصال بالإنترنت</span>
+          <strong data-i18n="sp2Val">غير مطلوب (100% محلي)</strong>
+        </div>
+        <div class="shortcut-row">
+          <span data-i18n="sp3Label">الترخيص</span>
+          <strong>MIT Open Source</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-box">
+        <div>
+          <h2 data-i18n="ctaTitle">جاهز لتجربة نُور على جهازك؟</h2>
+          <p data-i18n="ctaDesc">حمّل الإصدار 1.0.0 الآن مجاناً وبشكل مفتوح المصدر.</p>
+        </div>
+        <a href="https://github.com/Noufel-sf/salah-reminder/releases/latest/download/Noor-Setup-1.0.0.exe" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="ctaBtn">تحميل Noor-Setup-1.0.0.exe</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <span data-i18n="footerCopy">صُنِع بحب وإتقان لخدمة المسلمين حول العالم 🌿</span>
+      <div class="footer-links">
+        <a href="https://github.com/Noufel-sf/salah-reminder" target="_blank" rel="noopener" data-i18n="footerRepo">المستودع على GitHub</a>
+        <a href="https://github.com/Noufel-sf/salah-reminder/releases" target="_blank" rel="noopener" data-i18n="footerReleases">الإصدارات</a>
+        <a href="https://github.com/Noufel-sf/salah-reminder/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footerLicense">رخصة MIT</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      ar: {
+        brandName: 'نُور',
+        brandSub: 'منبّه الصلاة والأذكار لسطح المكتب',
+        navFeatures: 'المميزات',
+        navInstall: 'التثبيت',
+        navShortcuts: 'الاختصارات',
+        navGithub: 'GitHub',
+        navDownload: 'تحميل للويندوز',
+        heroBadge: 'الإصدار 1.0.0 • لويندوز 10 و 11',
+        heroAyah: '﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾',
+        heroTitle: 'رفيق المسلم اليومي للصلوات والعبادة على سطح المكتب',
+        heroDesc: 'تطبيق مكتبي مجاني ومفتوح المصدر يعمل 100% بدون إنترنت. مواقيت صلاة دقيقة بالحساب الفلكي، أذان حقيقي مدمج، المصحف والورد، المسبحة الإلكترونية، وشريط عائم فوق النوافذ.',
+        heroDownloadBtn: 'تحميل المثبّت المباشر (Noor Setup .exe)',
+        heroReleasesBtn: 'صفحة الإصدارات (GitHub Releases)',
+        metaOffline: 'يعمل بدون إنترنت 100%',
+        metaSize: 'الحجم ~95 ميجابايت',
+        metaLicense: 'مفتوح المصدر (MIT)',
+        tabPrayers: 'مواقيت الصلاة',
+        tabQuran: 'المصحف والورد',
+        tabTasbih: 'الأذكار والمسبحة',
+        featuresTag: 'مميزات التطبيق',
+        featuresTitle: 'كل ما يحتاجه المسلم في بيئة عمل هادئة ومستقيمة الزوايا',
+        featuresDesc: 'صُمم تطبيق نُور ليعمل بصمت في خلفية حاسوبك دون تشتيت، مع واجهة روحانية واضحة تدعم الوضع النهاري والليلي.',
+        f1Title: 'مواقيت صلاة دقيقة بدون إنترنت',
+        f1Desc: 'حساب فلكي محلي عبر محرك Adhan.js مع اعتماد رسمي جزائري (فجر 18°، عشاء 17°، احتياط المغرب +3 دقائق) و11 طريقة حساب دولية مع إمكانية الضبط اليدوي.',
+        f2Title: 'أصوات أذان حقيقية مدمجة',
+        f2Desc: 'باقة أصوات نقية مدمجة داخل التطبيق (الأذان الجزائري، الحرم المكي، الحرم النبوي، وأذان الفجر الخاص) مع تحكم كامل بمستوى الصوت أو الوضع الصامت.',
+        f3Title: 'ويدجت عائم فوق النوافذ',
+        f3Desc: 'شريط مصغر دائم الظهور (Always-on-Top) يعرض الصلاة القادمة، العد التنازلي الحي، وزر تسبيح سريع (+1) دون مغادرة عملك.',
+        f4Title: 'المسبحة الإلكترونية ومحطات التحفيز',
+        f4Desc: 'عداد تسبيح تفاعلي بالضغط أو مفتاح Space، مع بطاقات تحفيز قرآنية ونبوية عند إتمام الأهداف (33، 99، 100، 300، 1000) وحفظ دائم للإحصائيات.',
+        f5Title: 'المصحف والأربعون النووية والجمعة',
+        f5Desc: 'قارئ سورة الكهف بخط المصحف العثماني، متابعة الورد اليومي، متن الأربعين النووية، وتنبيهات صباح الجمعة وساعة الاستجابة قبل المغرب.',
+        f6Title: 'صيام النوافل والتكامل مع ويندوز',
+        f6Desc: 'تنبيهات الإثنين والخميس والأيام البيض (13-15 هجري)، تذكير دوري بالأذكار، تصغير لصينية النظام (System Tray) وتشغيل تلقائي هادئ مع الإقلاع.',
+        installTag: 'التثبيت السريع',
+        installTitle: 'ثبّت نُور على جهازك في ثلاث خطوات',
+        s1Title: 'حمّل ملف التثبيت',
+        s1Desc: 'اضغط على زر التحميل المباشر لتنزيل ملف Noor-Setup-1.0.0.exe الرسمي من GitHub Releases.',
+        s2Title: 'شغّل المثبّت',
+        s2Desc: 'افتح الملف واختر مجلد التثبيت، وسيتم إنشاء اختصار على سطح المكتب وقائمة ابدأ تلقائياً.',
+        s3Title: 'اضبط مدينتك والمؤذن',
+        s3Desc: 'عند التشغيل الأول، سترافقك جولة ترحيب من 3 خطوات لاختيار ولايتك، صوت الأذان، والتشغيل التلقائي.',
+        smartScreenNote: '<strong>ملاحظة لمستخدمي ويندوز:</strong> إذا ظهرت رسالة Windows SmartScreen لأن التطبيق مفتوح المصدر ومجاني بدون شهادة توقيع مدفوعة، اضغط على <strong>معلومات إضافية (More info)</strong> ثم <strong>تشغيل على أي حال (Run anyway)</strong>.',
+        shortcutsTitle: 'اختصارات لوحة المفاتيح',
+        sc1Desc: 'إظهار أو إخفاء التطبيق فوراً من أي نافذة في ويندوز',
+        sc2Desc: 'تسبيح سريع (+1) في أي شاشة مع صوت المسبحة',
+        sc3Desc: 'إغلاق النوافذ المنبثقة وقارئ سورة الكهف',
+        specsTitle: 'معلومات النظام',
+        sp1Label: 'نظام التشغيل',
+        sp1Val: 'Windows 10 / 11 (64-bit)',
+        sp2Label: 'الاتصال بالإنترنت',
+        sp2Val: 'غير مطلوب (100% محلي)',
+        sp3Label: 'الترخيص',
+        ctaTitle: 'جاهز لتجربة نُور على جهازك؟',
+        ctaDesc: 'حمّل الإصدار 1.0.0 الآن مجاناً وبشكل مفتوح المصدر.',
+        ctaBtn: 'تحميل Noor-Setup-1.0.0.exe',
+        footerCopy: 'صُنِع بحب وإتقان لخدمة المسلمين حول العالم 🌿',
+        footerRepo: 'المستودع على GitHub',
+        footerReleases: 'الإصدارات',
+        footerLicense: 'رخصة MIT'
+      },
+      en: {
+        brandName: 'Noor',
+        brandSub: 'Desktop Islamic Prayer & Dhikr Companion',
+        navFeatures: 'Features',
+        navInstall: 'Install',
+        navShortcuts: 'Shortcuts',
+        navGithub: 'GitHub',
+        navDownload: 'Download for Windows',
+        heroBadge: 'v1.0.0 • For Windows 10 & 11',
+        heroAyah: '﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾',
+        heroTitle: 'Your Daily Offline Islamic Companion for Windows Desktop',
+        heroDesc: 'A free, open-source desktop app built for focus and tranquility. 100% offline astronomical prayer times, bundled studio Adhan audios, Quran & Wird, Digital Tasbih, and an always-on-top floating widget.',
+        heroDownloadBtn: 'Download Windows Installer (.exe)',
+        heroReleasesBtn: 'View GitHub Releases',
+        metaOffline: '100% Offline',
+        metaSize: '~95 MB Installer',
+        metaLicense: 'MIT Open Source',
+        tabPrayers: 'Prayer Times',
+        tabQuran: 'Quran & Wird',
+        tabTasbih: 'Azkar & Tasbih',
+        featuresTag: 'Core Capabilities',
+        featuresTitle: 'Everything you need in a calm, sharp-edged workspace',
+        featuresDesc: 'Designed to run quietly in the background without distractions, featuring light and obsidian-emerald dark modes.',
+        f1Title: '100% Offline Prayer Calculations',
+        f1Desc: 'Local spherical astronomy via Adhan.js with the official Algerian preset (18° Fajr, 17° Isha, +3m Maghrib) plus 11 global calculation methods and manual minute offsets.',
+        f2Title: 'Bundled Studio Adhan Audios',
+        f2Desc: 'Includes Algerian, Makkah Haram, Madinah Haram, and dedicated Fajr Adhan recordings locally with full volume control and silent mode.',
+        f3Title: 'Always-on-Top Floating Widget',
+        f3Desc: 'A compact transparent desktop HUD showing the upcoming prayer, live countdown, and one-click Tasbih (+1) without leaving your work.',
+        f4Title: 'Digital Tasbih & Spiritual Milestones',
+        f4Desc: 'Tap or press Spacebar to count Dhikr and unlock curated Quranic Ayat and Hadith cards at milestones (33, 99, 100, 300, 1000) with persistent stats.',
+        f5Title: 'Quran, 40 Nawawi & Jumu\'ah Mode',
+        f5Desc: 'Full Surah Al-Kahf reader in Uthmani script, daily Wird tracking, 40 Nawawi Hadiths, and Friday morning & Sa\'at Al-Ijabah reminders.',
+        f6Title: 'Sunnah Fasting & Native Windows Tray',
+        f6Desc: 'Monday/Thursday and White Days (13-15 Hijri) alerts, periodic Dhikr notifications, System Tray minimize, and silent --hidden startup.',
+        installTag: 'Quick Install',
+        installTitle: 'Install Noor on Windows in three steps',
+        s1Title: 'Download the Installer',
+        s1Desc: 'Click the direct download button to get the official Noor-Setup-1.0.0.exe from GitHub Releases.',
+        s2Title: 'Run the Setup Wizard',
+        s2Desc: 'Launch the installer, choose your folder, and desktop/Start Menu shortcuts are created automatically.',
+        s3Title: 'Personalize in 30 Seconds',
+        s3Desc: 'The 3-step onboarding tour lets you pick your city, preferred Muezzin, and startup preferences.',
+        smartScreenNote: '<strong>Windows SmartScreen Note:</strong> Because Noor is free and open-source without a paid code-signing certificate, Windows may show a SmartScreen prompt. Click <strong>More info</strong> and then <strong>Run anyway</strong>.',
+        shortcutsTitle: 'Keyboard Shortcuts',
+        sc1Desc: 'Toggle Noor window visibility from anywhere in Windows',
+        sc2Desc: 'Quick Tasbih (+1) anywhere in the app with bead audio',
+        sc3Desc: 'Dismiss modals, onboarding tour, or Surah reader',
+        specsTitle: 'System Specifications',
+        sp1Label: 'Operating System',
+        sp1Val: 'Windows 10 / 11 (64-bit)',
+        sp2Label: 'Internet Connection',
+        sp2Val: 'Not required (100% Offline)',
+        sp3Label: 'License',
+        ctaTitle: 'Ready to install Noor on your PC?',
+        ctaDesc: 'Download v1.0.0 free and open-source today.',
+        ctaBtn: 'Download Noor-Setup-1.0.0.exe',
+        footerCopy: 'Crafted with devotion for the Muslim Ummah worldwide 🌿',
+        footerRepo: 'GitHub Repository',
+        footerReleases: 'Releases',
+        footerLicense: 'MIT License'
+      }
+    };
+
+    // Theme handling
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const sunIcon = document.getElementById('themeIconSun');
+    const moonIcon = document.getElementById('themeIconMoon');
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('noor-landing-theme', theme);
+      sunIcon.style.display = theme === 'dark' ? 'block' : 'none';
+      moonIcon.style.display = theme === 'dark' ? 'none' : 'block';
+    }
+
+    const savedTheme = localStorage.getItem('noor-landing-theme') || 'light';
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // Language handling
+    const langToggle = document.getElementById('langToggle');
+    const langLabel = document.getElementById('langLabel');
+
+    function applyLang(lang) {
+      const dict = translations[lang];
+      root.setAttribute('lang', lang);
+      root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+      langLabel.textContent = lang === 'ar' ? 'EN' : 'عربي';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          if (key === 'smartScreenNote') {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
+        }
+      });
+      localStorage.setItem('noor-landing-lang', lang);
+    }
+
+    const savedLang = localStorage.getItem('noor-landing-lang') || 'ar';
+    applyLang(savedLang);
+
+    langToggle.addEventListener('click', () => {
+      applyLang(root.getAttribute('lang') === 'ar' ? 'en' : 'ar');
+    });
+
+    // Interactive screenshot tabs
+    const previewImg = document.getElementById('previewImage');
+    const tabs = document.querySelectorAll('.preview-tab');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        previewImg.src = tab.getAttribute('data-slide');
+      });
+    });
+  </script>
+</body>
+</html>
