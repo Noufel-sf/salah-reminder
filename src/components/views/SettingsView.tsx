@@ -26,6 +26,7 @@ import { audioService } from '../../utils/audio';
 import { DEFAULT_IQAMAH_MINUTES } from '../../utils/prayerTimes';
 import { sendDhikrNotification } from '../../utils/dhikrNotifications';
 import { sendNawawiNotification } from '../../utils/nawawiNotifications';
+import { exportNoorBackup, importNoorBackup } from '../../utils/backup';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -1218,6 +1219,51 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onSave }) 
               }}
               className="w-5 h-5 accent-emerald-700 rounded-none cursor-pointer"
             />
+          </div>
+
+          {/* Backup & Restore */}
+          <div className="pt-4 border-t border-slate-100 dark:border-[#1a2c25]">
+            <div className="p-4 bg-slate-50 dark:bg-[#12201b] border border-slate-200 dark:border-[#233b31] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100 font-readex">النسخ الاحتياطي واستعادة البيانات (JSON)</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-readex">
+                  حفظ إعداداتك وإحصائيات التسبيح ومتابعة الصلوات في ملف واحد أو استعادتها لاحقاً
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const count = exportNoorBackup();
+                    alert(`تم تصدير النسخة الاحتياطية بنجاح (${count} عنصر).`);
+                  }}
+                  className="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold border border-emerald-800 cursor-pointer transition-colors"
+                >
+                  تصدير نسخة احتياطية
+                </button>
+                <label className="px-3.5 py-2 bg-white dark:bg-[#172620] hover:bg-slate-100 dark:hover:bg-[#1e332a] text-slate-800 dark:text-slate-200 text-xs font-bold border border-slate-300 dark:border-[#2a4538] cursor-pointer transition-colors">
+                  استيراد ملف
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const restored = await importNoorBackup(file);
+                        alert(`تمت استعادة ${restored} عنصر بنجاح. سيتم إعادة تحميل التطبيق لتطبيق التغييرات.`);
+                        window.location.reload();
+                      } catch (err: any) {
+                        alert(err?.message || 'تعذّر قراءة ملف النسخة الاحتياطية.');
+                      } finally {
+                        e.target.value = '';
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
           </div>
         </div>
       </div>
