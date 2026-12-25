@@ -56,6 +56,7 @@ export const App: React.FC = () => {
   const lastAlertedPrayerRef = useRef<string>('');
   const lastPreAlertedPrayerRef = useRef<string>('');
   const lastIqamahAlertedRef = useRef<string>('');
+  const lastPostPrayerAlertedRef = useRef<string>('');
 
   useEffect(() => {
     const theme = settings.theme || 'light';
@@ -123,6 +124,7 @@ export const App: React.FC = () => {
   const [selectedNawawiId, setSelectedNawawiId] = useState<number | null>(null);
   const [activePreAdhanToast, setActivePreAdhanToast] = useState<{ prayerName: string; minutesBefore: number } | null>(null);
   const [activeIqamahToast, setActiveIqamahToast] = useState<{ prayerName: string } | null>(null);
+  const [activePostPrayerToast, setActivePostPrayerToast] = useState<{ prayerName: string } | null>(null);
   const [activeFastingToast, setActiveFastingToast] = useState<{ title: string; message: string; virtue?: string } | null>(null);
   const [isKahfModalOpen, setIsKahfModalOpen] = useState<boolean>(false);
   const [isNightSurahModalOpen, setIsNightSurahModalOpen] = useState<boolean>(false);
@@ -135,6 +137,7 @@ export const App: React.FC = () => {
   const nawawiPopTimeoutRef = useRef<any>(null);
   const preAdhanTimeoutRef = useRef<any>(null);
   const iqamahTimeoutRef = useRef<any>(null);
+  const postPrayerTimeoutRef = useRef<any>(null);
   const fastingToastTimeoutRef = useRef<any>(null);
   const jumuahToastTimeoutRef = useRef<any>(null);
   const nightSurahToastTimeoutRef = useRef<any>(null);
@@ -882,6 +885,27 @@ export const App: React.FC = () => {
               iqamahTimeoutRef.current = setTimeout(() => setActiveIqamahToast(null), 14000);
             }
           }
+
+          // 4. Post-Prayer Dhikr Prompt (10 minutes after Iqamah)
+          const postPrayerTimeMs = iqamahTimeMs + 10 * 60 * 1000;
+          const postDiffMs = nowMs - postPrayerTimeMs;
+          if (postDiffMs >= 0 && postDiffMs < 60000) {
+            const postKey = `${todayStr}_post_dhikr_${prayer.id}`;
+            if (lastPostPrayerAlertedRef.current !== postKey) {
+              lastPostPrayerAlertedRef.current = postKey;
+              audioService.playChime(0.4);
+              const title = `تقبّل الله صلاة ${prayer.name} • أذكار بعد الصلاة`;
+              const body = 'أستغفر الله (×3)، اللهم أنت السلام ومنك السلام، سبحان الله (33)، الحمد لله (33)، الله أكبر (33)، وآية الكرسي.';
+              if (window.electronAPI) {
+                window.electronAPI.showNotification(title, body);
+              } else if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, { body, icon: './icon.png' });
+              }
+              setActivePostPrayerToast({ prayerName: prayer.name });
+              if (postPrayerTimeoutRef.current) clearTimeout(postPrayerTimeoutRef.current);
+              postPrayerTimeoutRef.current = setTimeout(() => setActivePostPrayerToast(null), 20000);
+            }
+          }
         }
       }
     });
@@ -1217,6 +1241,55 @@ export const App: React.FC = () => {
                 className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer transition-colors"
               >
                 أقم الصلاة (إغلاق)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Post-Prayer Dhikr Prompt Toast */}
+      {activePostPrayerToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-lg w-full px-4 font-readex animate-fade-in">
+          <div className="bg-[#0b1411]/95 border-2 border-emerald-500/70 text-white p-5 shadow-2xl backdrop-blur-md rounded-none relative">
+            <div className="flex items-center justify-between pb-2 border-b border-emerald-500/30">
+              <span className="text-xs font-bold text-emerald-300">
+                تقبّل الله صلاة {activePostPrayerToast.prayerName} • أذكار بعد الصلاة
+              </span>
+              <button
+                type="button"
+                onClick={() => setActivePostPrayerToast(null)}
+                className="text-slate-400 hover:text-white text-xs p-1 cursor-pointer"
+                title="إغلاق"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="font-amiri text-base text-slate-100 text-center my-2.5 leading-relaxed">
+              أستغفر الله (×3) • اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام
+            </p>
+            <p className="text-xs text-emerald-200/90 text-center mb-3 bg-emerald-950/60 p-2 border border-emerald-500/20">
+              سبحان الله (33) • الحمد لله (33) • الله أكبر (33) • آية الكرسي
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentTab('duas');
+                  setActivePostPrayerToast(null);
+                }}
+                className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold cursor-pointer border border-emerald-500/30"
+              >
+                أذكار الصلاة
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentTab('tasbih');
+                  setActivePostPrayerToast(null);
+                }}
+                className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer border border-emerald-500/40"
+              >
+                فتح المسبحة (33×3)
               </button>
             </div>
           </div>
