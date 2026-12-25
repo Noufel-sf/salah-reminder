@@ -400,3 +400,31 @@ export function calculateQibla(latitude: number, longitude: number): number {
   qibla = (qibla + 360) % 360;
   return Math.round(qibla);
 }
+
+/**
+ * Computes Islamic Midnight and the start of the Last Third of the Night
+ * based on Maghrib and Fajr times.
+ */
+export function calculateNightTimes(maghribTime: Date, fajrTime: Date): {
+  midnight: Date;
+  lastThird: Date;
+  nightDurationMinutes: number;
+} {
+  const maghribMs = maghribTime.getTime();
+  let fajrMs = fajrTime.getTime();
+
+  // Ensure Fajr is after Maghrib (next morning)
+  if (fajrMs <= maghribMs) {
+    fajrMs += 24 * 60 * 60 * 1000;
+  }
+
+  const nightDurationMs = fajrMs - maghribMs;
+  const midnight = new Date(maghribMs + nightDurationMs / 2);
+  const lastThird = new Date(maghribMs + (nightDurationMs * 2) / 3);
+
+  return {
+    midnight,
+    lastThird,
+    nightDurationMinutes: Math.round(nightDurationMs / 60000)
+  };
+}

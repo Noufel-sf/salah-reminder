@@ -10,6 +10,7 @@ import { DailyVerseCard } from '../dashboard/DailyVerseCard';
 import { TasbihCard } from '../dashboard/TasbihCard';
 import { QiblaShortcutCard } from '../dashboard/QiblaShortcutCard';
 import { JumuahModeCard } from '../dashboard/JumuahModeCard';
+import { NightTimesCard } from '../dashboard/NightTimesCard';
 
 interface PrayerDashboardViewProps {
   prayers: PrayerItem[];
@@ -115,6 +116,7 @@ export const PrayerDashboardView: React.FC<PrayerDashboardViewProps> = ({
         {/* Right Supporting Panel (5 cols) */}
         <div className="lg:col-span-5 xl:col-span-5 space-y-6">
           <DailyVerseCard onOpenQuranTab={onOpenQuranTab} />
+          <NightTimesCard prayers={prayers} />
           <TasbihCard />
           <QiblaShortcutCard
             qiblaAngle={qiblaAngle}
