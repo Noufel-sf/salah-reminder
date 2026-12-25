@@ -22,6 +22,7 @@ import { audioService } from './utils/audio';
 import { incrementDhikr } from './utils/worshipStats';
 import { sendDhikrNotification, DhikrReminder } from './utils/dhikrNotifications';
 import { sendNawawiNotification, NawawiHadithItem } from './utils/nawawiNotifications';
+import { checkForAppUpdate, AppUpdateInfo } from './utils/updateChecker';
 
 const STORAGE_KEY = 'noor_prayer_settings';
 
@@ -125,6 +126,7 @@ export const App: React.FC = () => {
   const [activePreAdhanToast, setActivePreAdhanToast] = useState<{ prayerName: string; minutesBefore: number } | null>(null);
   const [activeIqamahToast, setActiveIqamahToast] = useState<{ prayerName: string } | null>(null);
   const [activePostPrayerToast, setActivePostPrayerToast] = useState<{ prayerName: string } | null>(null);
+  const [availableUpdate, setAvailableUpdate] = useState<AppUpdateInfo | null>(null);
   const [activeFastingToast, setActiveFastingToast] = useState<{ title: string; message: string; virtue?: string } | null>(null);
   const [isKahfModalOpen, setIsKahfModalOpen] = useState<boolean>(false);
   const [isNightSurahModalOpen, setIsNightSurahModalOpen] = useState<boolean>(false);
@@ -253,6 +255,20 @@ export const App: React.FC = () => {
       clearInterval(intervalId);
     };
   }, [settings.randomDhikrEnabled, settings.randomDhikrInterval, settings.nawawiReminderEnabled, settings.nawawiReminderInterval, settings.nawawiMixChance]);
+
+  // Run quiet one-time GitHub Releases update check on startup
+  useEffect(() => {
+    let active = true;
+    const timer = setTimeout(() => {
+      checkForAppUpdate().then((info) => {
+        if (active && info) setAvailableUpdate(info);
+      });
+    }, 5000);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
 
   // In-app visual notification listener
   useEffect(() => {
@@ -1241,6 +1257,36 @@ export const App: React.FC = () => {
                 className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer transition-colors"
               >
                 أقم الصلاة (إغلاق)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Subtle Update Available Banner (only when a newer GitHub Release exists) */}
+      {availableUpdate && (
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm w-full px-3 font-readex animate-fade-in">
+          <div className="bg-[#0b1411] border border-emerald-500/60 text-white p-3.5 shadow-xl rounded-none flex items-center justify-between gap-3">
+            <div className="text-right">
+              <p className="text-xs font-bold text-emerald-300">يتوفر تحديث جديد (v{availableUpdate.version})</p>
+              <p className="text-[11px] text-slate-300">حمّل أحدث نسخة من تطبيق نور من GitHub.</p>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <a
+                href={availableUpdate.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold"
+              >
+                تحميل
+              </a>
+              <button
+                type="button"
+                onClick={() => setAvailableUpdate(null)}
+                className="px-1.5 py-1 text-slate-400 hover:text-white text-xs cursor-pointer"
+                title="إخفاء"
+              >
+                ✕
               </button>
             </div>
           </div>
