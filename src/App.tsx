@@ -1,20 +1,22 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { AppSidebar, NavTab } from './components/AppSidebar';
 import { AppHeader } from './components/AppHeader';
 import { PrayerDashboardView } from './components/views/PrayerDashboardView';
-import { QiblaView } from './components/views/QiblaView';
-import { TasbihView } from './components/views/TasbihView';
-import { DuasView } from './components/views/DuasView';
-import { CalendarView } from './components/views/CalendarView';
-import { SettingsView } from './components/views/SettingsView';
-import { QuranView } from './components/views/QuranView';
-import { NawawiView } from './components/views/NawawiView';
 import { MiniWidgetView } from './components/MiniWidgetView';
-import { SurahAlKahfModal } from './components/quran/SurahAlKahfModal';
-import { NightSurahModal } from './components/quran/NightSurahModal';
 import { WelcomeOnboardingModal } from './components/onboarding/WelcomeOnboardingModal';
 import { DhikrMilestoneModal } from './components/tasbih/DhikrMilestoneModal';
 import { DHIKR_MILESTONES, DhikrMilestoneFeedback } from './utils/dhikrMilestones';
+
+// Lazy-load secondary views & heavy reader modals to shrink the initial JS bundle
+const QiblaView = lazy(() => import('./components/views/QiblaView').then((m) => ({ default: m.QiblaView })));
+const TasbihView = lazy(() => import('./components/views/TasbihView').then((m) => ({ default: m.TasbihView })));
+const DuasView = lazy(() => import('./components/views/DuasView').then((m) => ({ default: m.DuasView })));
+const CalendarView = lazy(() => import('./components/views/CalendarView').then((m) => ({ default: m.CalendarView })));
+const SettingsView = lazy(() => import('./components/views/SettingsView').then((m) => ({ default: m.SettingsView })));
+const QuranView = lazy(() => import('./components/views/QuranView').then((m) => ({ default: m.QuranView })));
+const NawawiView = lazy(() => import('./components/views/NawawiView').then((m) => ({ default: m.NawawiView })));
+const SurahAlKahfModal = lazy(() => import('./components/quran/SurahAlKahfModal').then((m) => ({ default: m.SurahAlKahfModal })));
+const NightSurahModal = lazy(() => import('./components/quran/NightSurahModal').then((m) => ({ default: m.NightSurahModal })));
 
 import { AppSettings, PrayerName } from './types/prayer';
 import { DEFAULT_SETTINGS, calculatePrayerTimes, DEFAULT_IQAMAH_MINUTES, getFastingDayInfo } from './utils/prayerTimes';
@@ -1000,6 +1002,11 @@ export const App: React.FC = () => {
 
         {/* Scrollable View Container */}
         <main className="flex-1 overflow-y-auto bg-[#f8faf8] dark:bg-[#09120d]">
+          <Suspense fallback={
+            <div className="flex items-center justify-center h-full text-sm text-slate-500 dark:text-slate-400 font-readex">
+              جارٍ التحميل...
+            </div>
+          }>
           {currentTab === 'prayers' && (
             <PrayerDashboardView
               prayers={prayerData.prayers}
@@ -1046,6 +1053,7 @@ export const App: React.FC = () => {
               onSave={handleSaveSettings}
             />
           )}
+          </Suspense>
         </main>
       </div>
 
@@ -1449,10 +1457,14 @@ export const App: React.FC = () => {
       )}
 
       {/* Surah Al-Kahf In-App Full Reader Modal */}
-      <SurahAlKahfModal
-        isOpen={isKahfModalOpen}
-        onClose={() => setIsKahfModalOpen(false)}
-      />
+      {isKahfModalOpen && (
+        <Suspense fallback={null}>
+          <SurahAlKahfModal
+            isOpen={isKahfModalOpen}
+            onClose={() => setIsKahfModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Floating Late-Night Surah Al-Mulk & Last Ayat of Al-Baqarah Toast */}
       {activeNightSurahToast && (
@@ -1500,10 +1512,14 @@ export const App: React.FC = () => {
       )}
 
       {/* Night Surah Al-Mulk & Last Two Ayat of Al-Baqarah Reader Modal */}
-      <NightSurahModal
-        isOpen={isNightSurahModalOpen}
-        onClose={() => setIsNightSurahModalOpen(false)}
-      />
+      {isNightSurahModalOpen && (
+        <Suspense fallback={null}>
+          <NightSurahModal
+            isOpen={isNightSurahModalOpen}
+            onClose={() => setIsNightSurahModalOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {/* Floating Morning / Evening Athkar Smart Reminder Toast */}
       {activeAthkarPeriodToast && (

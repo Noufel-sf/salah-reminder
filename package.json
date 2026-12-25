@@ -37,6 +37,12 @@
     "appId": "com.noor.app",
     "productName": "نور",
     "publish": null,
+    "asar": true,
+    "compression": "maximum",
+    "electronLanguages": [
+      "en-US",
+      "ar"
+    ],
     "directories": {
       "output": "release"
     },

@@ -129,7 +129,7 @@ class AudioService {
     } else if (soundOption === 'adhan_makkah') {
       primaryFile = './audio/adhan_makkah.mp3';
     } else {
-      primaryFile = './audio/adhan.mp3';
+      primaryFile = './audio/adhan_makkah.mp3';
     }
 
     try {
