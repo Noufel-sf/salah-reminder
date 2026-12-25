@@ -49,6 +49,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   jumuahKahfReminder: true,
   jumuahIjabahReminder: true,
   jumuahSalawatGoal: 300,
+  nightSurahReminderEnabled: true,
   theme: 'light'
 };
 

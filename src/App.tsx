@@ -125,6 +125,7 @@ export const App: React.FC = () => {
   const [activeFastingToast, setActiveFastingToast] = useState<{ title: string; message: string; virtue?: string } | null>(null);
   const [isKahfModalOpen, setIsKahfModalOpen] = useState<boolean>(false);
   const [activeJumuahToast, setActiveJumuahToast] = useState<{ title: string; message: string; hadith?: string; isKahf?: boolean } | null>(null);
+  const [activeNightSurahToast, setActiveNightSurahToast] = useState<{ title: string; message: string; virtue: string } | null>(null);
   const [showInPageWidget, setShowInPageWidget] = useState<boolean>(false);
   const toastTimeoutRef = useRef<any>(null);
   const dhikrPopTimeoutRef = useRef<any>(null);
@@ -133,9 +134,11 @@ export const App: React.FC = () => {
   const iqamahTimeoutRef = useRef<any>(null);
   const fastingToastTimeoutRef = useRef<any>(null);
   const jumuahToastTimeoutRef = useRef<any>(null);
+  const nightSurahToastTimeoutRef = useRef<any>(null);
   const lastFastingAlertRef = useRef<string>('');
   const lastJumuahKahfAlertRef = useRef<string>('');
   const lastJumuahIjabahAlertRef = useRef<string>('');
+  const lastNightSurahAlertRef = useRef<string>('');
 
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
     try {
@@ -183,6 +186,7 @@ export const App: React.FC = () => {
     if (settings.randomDhikrEnabled === false) return;
 
     const DHIKR_NEXT_KEY = 'noor_next_dhikr_target_time';
+    const LAST_WAS_NAWAWI_KEY = 'noor_last_periodic_was_nawawi';
 
     const getIntervalMinutes = () => {
       if (settings.randomDhikrInterval && settings.randomDhikrInterval > 0) {
@@ -205,7 +209,27 @@ export const App: React.FC = () => {
 
       // If scheduled time has arrived
       if (now >= target) {
-        sendDhikrNotification();
+        const lastWasNawawi = localStorage.getItem(LAST_WAS_NAWAWI_KEY) === '1';
+        const allowNawawi = settings.nawawiReminderEnabled !== false;
+        const shouldShowNawawi = allowNawawi && !lastWasNawawi && Math.random() < 0.25;
+
+        if (shouldShowNawawi) {
+          sendNawawiNotification();
+          localStorage.setItem(LAST_WAS_NAWAWI_KEY, '1');
+          // Avoid overlapping with the dedicated Nawawi timer right after
+          const nawawiIntervalMin =
+            settings.nawawiReminderInterval && settings.nawawiReminderInterval > 0
+              ? settings.nawawiReminderInterval
+              : 180 + Math.random() * 60;
+          localStorage.setItem(
+            'noor_next_nawawi_target_time',
+            (now + nawawiIntervalMin * 60 * 1000).toString()
+          );
+        } else {
+          sendDhikrNotification();
+          localStorage.setItem(LAST_WAS_NAWAWI_KEY, '0');
+        }
+
         const nextTarget = now + getIntervalMinutes() * 60 * 1000;
         localStorage.setItem(DHIKR_NEXT_KEY, nextTarget.toString());
       }
@@ -220,7 +244,7 @@ export const App: React.FC = () => {
     return () => {
       clearInterval(intervalId);
     };
-  }, [settings.randomDhikrEnabled, settings.randomDhikrInterval]);
+  }, [settings.randomDhikrEnabled, settings.randomDhikrInterval, settings.nawawiReminderEnabled, settings.nawawiReminderInterval]);
 
   // In-app visual notification listener
   useEffect(() => {
@@ -593,6 +617,49 @@ export const App: React.FC = () => {
       }
     }
   }, [currentTime.getMinutes(), prayerData, settings.jumuahKahfReminder, settings.jumuahIjabahReminder]);
+
+  // Late-Night Reminder Scheduler: Surah Al-Mulk & Last Two Ayat of Surah Al-Baqarah (22:00 - 02:59)
+  useEffect(() => {
+    if (settings.nightSurahReminderEnabled === false) return;
+
+    const now = new Date();
+    const hours = now.getHours();
+    const isLateNight = hours >= 22 || hours < 3;
+    if (!isLateNight) return;
+
+    // Group 22:00-23:59 and 00:00-02:59 under the same night key so it triggers only once per night
+    const nightDate = new Date(now);
+    if (hours < 3) {
+      nightDate.setDate(nightDate.getDate() - 1);
+    }
+    const nightKey = `${nightDate.getFullYear()}-${nightDate.getMonth() + 1}-${nightDate.getDate()}_night_surah`;
+    const NIGHT_SURAH_STORAGE_KEY = 'noor_night_surah_last_key';
+
+    if (
+      lastNightSurahAlertRef.current === nightKey ||
+      localStorage.getItem(NIGHT_SURAH_STORAGE_KEY) === nightKey
+    ) {
+      return;
+    }
+
+    lastNightSurahAlertRef.current = nightKey;
+    localStorage.setItem(NIGHT_SURAH_STORAGE_KEY, nightKey);
+
+    const title = '🌙 قيام الليل والنوم • سورة الملك وأواخر البقرة';
+    const message = 'لا تنسَ قبل نومك قراءة سورة الملك وآخر آيتين من سورة البقرة (آمن الرسول).';
+    const virtue = '«الآيَتَانِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ مَنْ قَرَأَهُمَا فِي لَيْلَةٍ كَفَتَاهُ» • وسورة الملك مانعة من عذاب القبر';
+
+    audioService.playChime(0.5);
+    if (window.electronAPI) {
+      window.electronAPI.showNotification(title, `${message} ${virtue}`);
+    } else if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body: `${message}\n${virtue}`, icon: './icon.png' });
+    }
+
+    setActiveNightSurahToast({ title, message, virtue });
+    if (nightSurahToastTimeoutRef.current) clearTimeout(nightSurahToastTimeoutRef.current);
+    nightSurahToastTimeoutRef.current = setTimeout(() => setActiveNightSurahToast(null), 20000);
+  }, [currentTime.getMinutes(), settings.nightSurahReminderEnabled]);
 
   // Real-time System Tray synchronization with next prayer & tooltip
   useEffect(() => {
@@ -1189,6 +1256,51 @@ export const App: React.FC = () => {
         isOpen={isKahfModalOpen}
         onClose={() => setIsKahfModalOpen(false)}
       />
+
+      {/* Floating Late-Night Surah Al-Mulk & Last Ayat of Al-Baqarah Toast */}
+      {activeNightSurahToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-lg w-full px-4 font-readex animate-fade-in">
+          <div className="bg-[#0b1411]/95 border-2 border-emerald-500/70 text-white p-5 shadow-2xl backdrop-blur-md rounded-none relative">
+            <div className="flex items-center justify-between pb-2 border-b border-emerald-500/30">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 bg-emerald-400 rounded-none animate-pulse" />
+                <span className="text-xs font-bold text-emerald-300">{activeNightSurahToast.title}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveNightSurahToast(null)}
+                className="text-slate-400 hover:text-white text-xs p-1 cursor-pointer"
+                title="إغلاق التنبيه"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-sm font-semibold text-slate-100 my-2.5 leading-relaxed text-right">
+              {activeNightSurahToast.message}
+            </p>
+
+            <p className="font-amiri text-base font-bold text-center text-amber-200 bg-emerald-950/70 p-2.5 border border-emerald-500/20 leading-relaxed">
+              {activeNightSurahToast.virtue}
+            </p>
+
+            <div className="mt-3.5 flex items-center justify-between text-xs">
+              <span className="text-slate-400 text-[11px]">طاب نومك بذكر الله 🌙</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentTab('quran');
+                  setActiveNightSurahToast(null);
+                }}
+                className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer transition-colors border border-emerald-500/40 shadow-xs flex items-center gap-1.5"
+              >
+                <span>فتح المصحف الآن</span>
+                <span>📖</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating In-page Desktop Mini-Widget (Fallback or browser preview mode) */}
       {showInPageWidget && (

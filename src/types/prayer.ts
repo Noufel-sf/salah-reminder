@@ -64,6 +64,7 @@ export interface AppSettings {
   jumuahKahfReminder?: boolean;
   jumuahIjabahReminder?: boolean;
   jumuahSalawatGoal?: number;
+  nightSurahReminderEnabled?: boolean;
   theme?: 'light' | 'dark' | 'system';
 }
 
