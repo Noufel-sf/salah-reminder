@@ -203,6 +203,54 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
                   </p>
                 </div>
               </div>
+
+              {/* What's New Section */}
+              <div className="p-4 bg-white dark:bg-[#12201b] border border-emerald-200 dark:border-emerald-800/50 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-[#1e332a]">
+                  <h3 className="text-xs font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+                    <Sparkles size={14} className="text-amber-600 dark:text-amber-400" />
+                    <span>ما الجديد في هذا التحديث</span>
+                  </h3>
+                  <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300">
+                    تحديث اليوم
+                  </span>
+                </div>
+
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>الأربعون النووية مع الأذكار:</strong> تظهر أحياناً ضمن الإشعارات الدورية بنسبة قابلة للتخصيص.</span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>ورد النوم (الملك وأواخر البقرة):</strong> تذكير ليلي مع قارئ مدمج يعمل بدون إنترنت.</span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>أذكار الصباح والمساء:</strong> تنبيهات ذكية بعد الفجر وبعد العصر مرة يومياً.</span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>الثلث الأخير ومنتصف الليل:</strong> بطاقة فلكية على الرئيسية لمتابعة قيام الليل.</span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>متابعة الصلوات الخمس:</strong> سجل يومي مع عداد الالتزام وملخص آخر 7 أيام.</span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>أذكار بعد الصلاة:</strong> تذكير بعد الإقامة بـ 10 دقائق للتحميد والتسبيح (33×3).</span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>نسخ احتياطي وتحديثات:</strong> تصدير/استيراد JSON وفحص هادئ لإصدارات GitHub.</span>
+                  </li>
+                  <li className="flex items-start gap-1.5">
+                    <CheckCircle2 size={13} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span><strong>تحسين الحجم والسرعة:</strong> مثبّت أصغر (~83 MB) وإقلاع أسرع بنسبة 46%.</span>
+                  </li>
+                </ul>
+              </div>
             </div>
           )}
 
