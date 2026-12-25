@@ -43,6 +43,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   randomDhikrInterval: 0,
   nawawiReminderEnabled: true,
   nawawiReminderInterval: 240,
+  nawawiMixChance: 25,
   fastingMondayThursdayReminder: true,
   fastingWhiteDaysReminder: true,
   isFastingToday: false,
@@ -50,6 +51,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   jumuahIjabahReminder: true,
   jumuahSalawatGoal: 300,
   nightSurahReminderEnabled: true,
+  nightSurahReminderHour: 22,
   theme: 'light'
 };
 

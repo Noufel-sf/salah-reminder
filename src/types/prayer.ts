@@ -57,6 +57,7 @@ export interface AppSettings {
   randomDhikrInterval?: number; // 0 for random (20-45m), or 15, 30, 45, 60 mins
   nawawiReminderEnabled?: boolean;
   nawawiReminderInterval?: number; // 0 for smart random (120-240m), or 60, 120, 240, 360, 1440 mins
+  nawawiMixChance?: number; // 0 to 100 (% chance a periodic dhikr notification shows a 40 Nawawiya hadith)
   miniWidgetEnabled?: boolean;
   fastingMondayThursdayReminder?: boolean;
   fastingWhiteDaysReminder?: boolean;
@@ -65,6 +66,7 @@ export interface AppSettings {
   jumuahIjabahReminder?: boolean;
   jumuahSalawatGoal?: number;
   nightSurahReminderEnabled?: boolean;
+  nightSurahReminderHour?: number; // 21, 22, 23, or 0 (midnight)
   theme?: 'light' | 'dark' | 'system';
 }
 

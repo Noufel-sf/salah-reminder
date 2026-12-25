@@ -795,6 +795,97 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onSave }) 
                       </button>
                     ))}
                   </div>
+
+                  <div className="pt-4 mt-4 border-t border-slate-200 dark:border-[#1a2c25]">
+                    <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-2 font-readex">
+                      نسبة ظهور الأربعين النووية ضمن إشعارات الأذكار الدورية
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {[
+                        { value: 0, label: 'منفصل فقط (0%)' },
+                        { value: 15, label: 'خفيف (15%)' },
+                        { value: 25, label: 'متوازن (25%)' },
+                        { value: 40, label: 'مكثف (40%)' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, nawawiMixChance: opt.value })}
+                          className={`p-2 rounded-none border text-xs font-semibold transition-all cursor-pointer font-readex text-center ${
+                            (formData.nawawiMixChance ?? 25) === opt.value
+                              ? 'bg-emerald-800 border-emerald-800 text-white font-bold shadow-xs'
+                              : 'bg-white dark:bg-[#162520] border-slate-200 dark:border-[#233b31] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#20362c]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Late-Night Surah Al-Mulk & Last Ayat of Al-Baqarah Reminder */}
+          <div className="pt-4 border-t border-slate-100 dark:border-[#1a2c25]">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2 font-readex">
+                <Sparkles size={16} className="text-emerald-700 dark:text-emerald-400" />
+                <span>تذكير ورد النوم (سورة الملك وأواخر البقرة)</span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('trigger-test-night-surah'))}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors cursor-pointer font-readex border border-emerald-200 dark:border-emerald-800/60"
+              >
+                <Sparkles size={12} />
+                <span>تجربة التذكير الآن</span>
+              </button>
+            </div>
+
+            <div className="p-4 bg-slate-50 dark:bg-[#12201b] border border-slate-200 dark:border-[#233b31] space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 font-readex">تفعيل تذكير سورة الملك وأواخر سورة البقرة ليلاً</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-readex">
+                    إشعار واحد كل ليلة مع قارئ مدمج يعمل 100% بدون إنترنت
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={formData.nightSurahReminderEnabled !== false}
+                  onChange={(e) => setFormData({ ...formData, nightSurahReminderEnabled: e.target.checked })}
+                  className="w-5 h-5 accent-emerald-700 rounded-none cursor-pointer"
+                />
+              </div>
+
+              {formData.nightSurahReminderEnabled !== false && (
+                <div className="pt-3 border-t border-slate-200 dark:border-[#1a2c25]">
+                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-2 font-readex">
+                    وقت بدء التذكير الليلي
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { value: 21, label: '09:00 مساءً' },
+                      { value: 22, label: '10:00 مساءً (موصى)' },
+                      { value: 23, label: '11:00 مساءً' },
+                      { value: 0, label: '12:00 منتصف الليل' }
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, nightSurahReminderHour: opt.value })}
+                        className={`p-2 rounded-none border text-xs font-semibold transition-all cursor-pointer font-readex text-center ${
+                          (formData.nightSurahReminderHour ?? 22) === opt.value
+                            ? 'bg-emerald-800 border-emerald-800 text-white font-bold shadow-xs'
+                            : 'bg-white dark:bg-[#162520] border-slate-200 dark:border-[#233b31] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#20362c]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

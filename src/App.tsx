@@ -11,6 +11,7 @@ import { QuranView } from './components/views/QuranView';
 import { NawawiView } from './components/views/NawawiView';
 import { MiniWidgetView } from './components/MiniWidgetView';
 import { SurahAlKahfModal } from './components/quran/SurahAlKahfModal';
+import { NightSurahModal } from './components/quran/NightSurahModal';
 import { WelcomeOnboardingModal } from './components/onboarding/WelcomeOnboardingModal';
 import { DhikrMilestoneModal } from './components/tasbih/DhikrMilestoneModal';
 import { DHIKR_MILESTONES, DhikrMilestoneFeedback } from './utils/dhikrMilestones';
@@ -124,6 +125,7 @@ export const App: React.FC = () => {
   const [activeIqamahToast, setActiveIqamahToast] = useState<{ prayerName: string } | null>(null);
   const [activeFastingToast, setActiveFastingToast] = useState<{ title: string; message: string; virtue?: string } | null>(null);
   const [isKahfModalOpen, setIsKahfModalOpen] = useState<boolean>(false);
+  const [isNightSurahModalOpen, setIsNightSurahModalOpen] = useState<boolean>(false);
   const [activeJumuahToast, setActiveJumuahToast] = useState<{ title: string; message: string; hadith?: string; isKahf?: boolean } | null>(null);
   const [activeNightSurahToast, setActiveNightSurahToast] = useState<{ title: string; message: string; virtue: string } | null>(null);
   const [showInPageWidget, setShowInPageWidget] = useState<boolean>(false);
@@ -211,7 +213,8 @@ export const App: React.FC = () => {
       if (now >= target) {
         const lastWasNawawi = localStorage.getItem(LAST_WAS_NAWAWI_KEY) === '1';
         const allowNawawi = settings.nawawiReminderEnabled !== false;
-        const shouldShowNawawi = allowNawawi && !lastWasNawawi && Math.random() < 0.25;
+        const mixChance = (settings.nawawiMixChance ?? 25) / 100;
+        const shouldShowNawawi = allowNawawi && mixChance > 0 && !lastWasNawawi && Math.random() < mixChance;
 
         if (shouldShowNawawi) {
           sendNawawiNotification();
@@ -244,7 +247,7 @@ export const App: React.FC = () => {
     return () => {
       clearInterval(intervalId);
     };
-  }, [settings.randomDhikrEnabled, settings.randomDhikrInterval, settings.nawawiReminderEnabled, settings.nawawiReminderInterval]);
+  }, [settings.randomDhikrEnabled, settings.randomDhikrInterval, settings.nawawiReminderEnabled, settings.nawawiReminderInterval, settings.nawawiMixChance]);
 
   // In-app visual notification listener
   useEffect(() => {
@@ -618,16 +621,18 @@ export const App: React.FC = () => {
     }
   }, [currentTime.getMinutes(), prayerData, settings.jumuahKahfReminder, settings.jumuahIjabahReminder]);
 
-  // Late-Night Reminder Scheduler: Surah Al-Mulk & Last Two Ayat of Surah Al-Baqarah (22:00 - 02:59)
+  // Late-Night Reminder Scheduler: Surah Al-Mulk & Last Two Ayat of Surah Al-Baqarah
   useEffect(() => {
     if (settings.nightSurahReminderEnabled === false) return;
 
     const now = new Date();
     const hours = now.getHours();
-    const isLateNight = hours >= 22 || hours < 3;
+    const startHour = settings.nightSurahReminderHour ?? 22;
+    const isLateNight =
+      startHour === 0 ? hours < 3 : hours >= startHour || hours < 3;
     if (!isLateNight) return;
 
-    // Group 22:00-23:59 and 00:00-02:59 under the same night key so it triggers only once per night
+    // Group evening-to-pre-dawn under the same night key so it triggers only once per night
     const nightDate = new Date(now);
     if (hours < 3) {
       nightDate.setDate(nightDate.getDate() - 1);
@@ -659,7 +664,27 @@ export const App: React.FC = () => {
     setActiveNightSurahToast({ title, message, virtue });
     if (nightSurahToastTimeoutRef.current) clearTimeout(nightSurahToastTimeoutRef.current);
     nightSurahToastTimeoutRef.current = setTimeout(() => setActiveNightSurahToast(null), 20000);
-  }, [currentTime.getMinutes(), settings.nightSurahReminderEnabled]);
+  }, [currentTime.getMinutes(), settings.nightSurahReminderEnabled, settings.nightSurahReminderHour]);
+
+  // Test event listener for Night Surah reminder from Settings
+  useEffect(() => {
+    const handleTestNightSurah = () => {
+      const title = '🌙 قيام الليل والنوم • سورة الملك وأواخر البقرة';
+      const message = 'لا تنسَ قبل نومك قراءة سورة الملك وآخر آيتين من سورة البقرة (آمن الرسول).';
+      const virtue = '«الآيَتَانِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ مَنْ قَرَأَهُمَا فِي لَيْلَةٍ كَفَتَاهُ» • وسورة الملك مانعة من عذاب القبر';
+      audioService.playChime(0.5);
+      if (window.electronAPI) {
+        window.electronAPI.showNotification(title, `${message} ${virtue}`);
+      } else if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body: `${message}\n${virtue}`, icon: './icon.png' });
+      }
+      setActiveNightSurahToast({ title, message, virtue });
+      if (nightSurahToastTimeoutRef.current) clearTimeout(nightSurahToastTimeoutRef.current);
+      nightSurahToastTimeoutRef.current = setTimeout(() => setActiveNightSurahToast(null), 20000);
+    };
+    window.addEventListener('trigger-test-night-surah', handleTestNightSurah);
+    return () => window.removeEventListener('trigger-test-night-surah', handleTestNightSurah);
+  }, []);
 
   // Real-time System Tray synchronization with next prayer & tooltip
   useEffect(() => {
@@ -1289,18 +1314,24 @@ export const App: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setCurrentTab('quran');
+                  setIsNightSurahModalOpen(true);
                   setActiveNightSurahToast(null);
                 }}
                 className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold cursor-pointer transition-colors border border-emerald-500/40 shadow-xs flex items-center gap-1.5"
               >
-                <span>فتح المصحف الآن</span>
+                <span>قراءة سورة الملك وأواخر البقرة</span>
                 <span>📖</span>
               </button>
             </div>
           </div>
         </div>
       )}
+
+      {/* Night Surah Al-Mulk & Last Two Ayat of Al-Baqarah Reader Modal */}
+      <NightSurahModal
+        isOpen={isNightSurahModalOpen}
+        onClose={() => setIsNightSurahModalOpen(false)}
+      />
 
       {/* Floating In-page Desktop Mini-Widget (Fallback or browser preview mode) */}
       {showInPageWidget && (
