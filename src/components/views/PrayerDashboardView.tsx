@@ -11,6 +11,7 @@ import { TasbihCard } from '../dashboard/TasbihCard';
 import { QiblaShortcutCard } from '../dashboard/QiblaShortcutCard';
 import { JumuahModeCard } from '../dashboard/JumuahModeCard';
 import { NightTimesCard } from '../dashboard/NightTimesCard';
+import { PrayerTrackerCard } from '../dashboard/PrayerTrackerCard';
 
 interface PrayerDashboardViewProps {
   prayers: PrayerItem[];
@@ -109,6 +110,8 @@ export const PrayerDashboardView: React.FC<PrayerDashboardViewProps> = ({
             onToggleNotification={onToggleNotification}
             onOpenSettingsTab={onOpenSettingsTab}
           />
+
+          <PrayerTrackerCard />
 
           <DailyEncouragement />
         </div>
