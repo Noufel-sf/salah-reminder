@@ -67,6 +67,7 @@ export interface AppSettings {
   jumuahSalawatGoal?: number;
   nightSurahReminderEnabled?: boolean;
   nightSurahReminderHour?: number; // 21, 22, 23, or 0 (midnight)
+  morningEveningAthkarReminder?: boolean;
   theme?: 'light' | 'dark' | 'system';
 }
 

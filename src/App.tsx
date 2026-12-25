@@ -128,6 +128,7 @@ export const App: React.FC = () => {
   const [isNightSurahModalOpen, setIsNightSurahModalOpen] = useState<boolean>(false);
   const [activeJumuahToast, setActiveJumuahToast] = useState<{ title: string; message: string; hadith?: string; isKahf?: boolean } | null>(null);
   const [activeNightSurahToast, setActiveNightSurahToast] = useState<{ title: string; message: string; virtue: string } | null>(null);
+  const [activeAthkarPeriodToast, setActiveAthkarPeriodToast] = useState<{ title: string; message: string; period: 'morning' | 'evening' } | null>(null);
   const [showInPageWidget, setShowInPageWidget] = useState<boolean>(false);
   const toastTimeoutRef = useRef<any>(null);
   const dhikrPopTimeoutRef = useRef<any>(null);
@@ -137,6 +138,7 @@ export const App: React.FC = () => {
   const fastingToastTimeoutRef = useRef<any>(null);
   const jumuahToastTimeoutRef = useRef<any>(null);
   const nightSurahToastTimeoutRef = useRef<any>(null);
+  const athkarPeriodTimeoutRef = useRef<any>(null);
   const lastFastingAlertRef = useRef<string>('');
   const lastJumuahKahfAlertRef = useRef<string>('');
   const lastJumuahIjabahAlertRef = useRef<string>('');
@@ -685,6 +687,57 @@ export const App: React.FC = () => {
     window.addEventListener('trigger-test-night-surah', handleTestNightSurah);
     return () => window.removeEventListener('trigger-test-night-surah', handleTestNightSurah);
   }, []);
+
+  // Morning & Evening Athkar Smart Reminders (after Fajr & after Asr)
+  useEffect(() => {
+    if (settings.morningEveningAthkarReminder === false || !prayerData?.prayers) return;
+
+    const now = new Date();
+    const nowMs = now.getTime();
+    const todayStr = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+
+    const triggerPeriodAthkar = (period: 'morning' | 'evening', title: string, message: string) => {
+      const storageKey = `noor_athkar_${period}_${todayStr}`;
+      if (localStorage.getItem(storageKey) === '1') return;
+      localStorage.setItem(storageKey, '1');
+
+      audioService.playChime(0.45);
+      if (window.electronAPI) {
+        window.electronAPI.showNotification(title, message);
+      } else if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body: message, icon: './icon.png' });
+      }
+
+      setActiveAthkarPeriodToast({ title, message, period });
+      if (athkarPeriodTimeoutRef.current) clearTimeout(athkarPeriodTimeoutRef.current);
+      athkarPeriodTimeoutRef.current = setTimeout(() => setActiveAthkarPeriodToast(null), 16000);
+    };
+
+    const fajr = prayerData.prayers.find((p) => p.id === 'Fajr');
+    const asr = prayerData.prayers.find((p) => p.id === 'Asr');
+
+    if (fajr) {
+      const sinceFajr = nowMs - new Date(fajr.time).getTime();
+      if (sinceFajr >= 15 * 60 * 1000 && sinceFajr <= 120 * 60 * 1000) {
+        triggerPeriodAthkar(
+          'morning',
+          '🌅 حان وقت أذكار الصباح',
+          'حصّن يومك بذكر الله بعد صلاة الفجر: آية الكرسي، المعوذات، وسيد الاستغفار.'
+        );
+      }
+    }
+
+    if (asr) {
+      const sinceAsr = nowMs - new Date(asr.time).getTime();
+      if (sinceAsr >= 15 * 60 * 1000 && sinceAsr <= 120 * 60 * 1000) {
+        triggerPeriodAthkar(
+          'evening',
+          '🌇 حان وقت أذكار المساء',
+          'لا تنسَ أذكار المساء بعد صلاة العصر لتحفظك بإذن الله حتى الصباح.'
+        );
+      }
+    }
+  }, [currentTime.getMinutes(), prayerData, settings.morningEveningAthkarReminder]);
 
   // Real-time System Tray synchronization with next prayer & tooltip
   useEffect(() => {
@@ -1332,6 +1385,40 @@ export const App: React.FC = () => {
         isOpen={isNightSurahModalOpen}
         onClose={() => setIsNightSurahModalOpen(false)}
       />
+
+      {/* Floating Morning / Evening Athkar Smart Reminder Toast */}
+      {activeAthkarPeriodToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-lg w-full px-4 font-readex animate-fade-in">
+          <div className="bg-[#0b1411]/95 border-2 border-amber-500/70 text-white p-4 shadow-2xl backdrop-blur-md rounded-none relative">
+            <div className="flex items-center justify-between pb-2 border-b border-amber-500/30">
+              <span className="text-xs font-bold text-amber-300">{activeAthkarPeriodToast.title}</span>
+              <button
+                type="button"
+                onClick={() => setActiveAthkarPeriodToast(null)}
+                className="text-slate-400 hover:text-white text-xs p-1 cursor-pointer"
+                title="إغلاق التنبيه"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="text-sm text-slate-100 my-2.5 leading-relaxed text-right">
+              {activeAthkarPeriodToast.message}
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentTab('duas');
+                  setActiveAthkarPeriodToast(null);
+                }}
+                className="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer transition-colors border border-emerald-500/40"
+              >
+                قراءة الأذكار الآن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating In-page Desktop Mini-Widget (Fallback or browser preview mode) */}
       {showInPageWidget && (

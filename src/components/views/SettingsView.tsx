@@ -891,6 +891,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, onSave }) 
             </div>
           </div>
 
+          {/* Morning & Evening Athkar Smart Reminder */}
+          <div className="pt-4 border-t border-slate-100 dark:border-[#1a2c25]">
+            <div className="p-4 bg-slate-50 dark:bg-[#12201b] border border-slate-200 dark:border-[#233b31] flex items-center justify-between">
+              <div>
+                <h4 className="font-bold text-xs text-slate-900 dark:text-slate-100 font-readex">تنبيهات أذكار الصباح والمساء التلقائية</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-readex">
+                  تذكير هادئ بعد صلاة الفجر (أذكار الصباح) وبعد صلاة العصر (أذكار المساء) مرة يومياً
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={formData.morningEveningAthkarReminder !== false}
+                onChange={(e) => setFormData({ ...formData, morningEveningAthkarReminder: e.target.checked })}
+                className="w-5 h-5 accent-emerald-700 rounded-none cursor-pointer"
+              />
+            </div>
+          </div>
+
           {/* Sunnah Fasting Reminders */}
           <div className="pt-4 border-t border-slate-100 dark:border-[#1a2c25]">
             <div className="flex items-center justify-between mb-3">
